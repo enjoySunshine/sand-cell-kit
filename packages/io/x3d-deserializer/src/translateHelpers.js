@@ -61,7 +61,12 @@ const createColorsFromVertexColors = (colorIndex, vertexColors) => {
 const createColorsFromFaceColors = (colorIndex, faceColors) => {
   if (!(Array.isArray(colorIndex) && Array.isArray(faceColors))) return null
 
-  const colors = colorIndex.map((index) => faceColors[index] ? faceColors[index] : null)
+  const colors = colorIndex.map((index) => {
+    const faceColor = faceColors[index]
+    if (!faceColor) return null
+    // add the alpha component if necessary
+    return [faceColor[0], faceColor[1], faceColor[2], faceColor.length > 3 ? faceColor[3] : 1]
+  })
   return colors
 }
 

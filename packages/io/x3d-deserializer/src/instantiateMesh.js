@@ -18,7 +18,7 @@ const convertMesh = (options, objects) => {
         faces.push([pi, pi + 1, pi + 2])
       }
       const orientation = shape.ccw ? 'outward' : 'inward'
-      shape.colorIndex = faces
+      shape.colorIndex = shape.colorPerVertex === true ? faces : faces.map((face, index) => index)
       const colors = createColors(shape, color)
       const type = 'triangles'
 
@@ -44,7 +44,7 @@ const convertMesh = (options, objects) => {
         fo += numvertices
       }
       const orientation = shape.ccw ? 'outward' : 'inward'
-      shape.colorIndex = faces
+      shape.colorIndex = shape.colorPerVertex === true ? faces : faces.map((face, index) => index)
       const colors = createColors(shape, color)
       const type = `triangle fans (${numfans})`
 
@@ -71,7 +71,7 @@ const convertMesh = (options, objects) => {
         }
         so += numvertices
       }
-      shape.colorIndex = faces
+      shape.colorIndex = shape.colorPerVertex === true ? faces : faces.map((face, index) => index)
       const colors = createColors(shape, color)
       const orientation = shape.ccw ? 'outward' : 'inward'
       const type = `triangle strip (${numstrips})`
@@ -93,7 +93,7 @@ const convertMesh = (options, objects) => {
         const pi = qi * 4
         faces.push([pi, pi + 1, pi + 2, pi + 3])
       }
-      shape.colorIndex = faces
+      shape.colorIndex = shape.colorPerVertex === true ? faces : faces.map((face, index) => index)
       const colors = createColors(shape, color)
       const orientation = shape.ccw ? 'outward' : 'inward'
       const type = `quad (${numquads})`
@@ -115,7 +115,7 @@ const convertMesh = (options, objects) => {
         const pi = fi * 3
         faces.push([index[pi], index[pi + 1], index[pi + 2]])
       }
-      shape.colorIndex = faces
+      shape.colorIndex = shape.colorPerVertex === true ? faces : faces.map((face, index) => index)
       const colors = createColors(shape, color)
       const orientation = shape.ccw ? 'outward' : 'inward'
       const type = 'indexed triangle'
@@ -140,7 +140,7 @@ const convertMesh = (options, objects) => {
           faces.push([fan[0], fan[vi], fan[vi + 1]])
         }
       }
-      shape.colorIndex = faces
+      shape.colorIndex = shape.colorPerVertex === true ? faces : faces.map((face, index) => index)
       const colors = createColors(shape, color)
       const orientation = shape.ccw ? 'outward' : 'inward'
       const type = `indexed triangle fan (${numfans})`
@@ -167,7 +167,7 @@ const convertMesh = (options, objects) => {
           faces.push(face)
         }
       }
-      shape.colorIndex = faces
+      shape.colorIndex = shape.colorPerVertex === true ? faces : faces.map((face, index) => index)
       const colors = createColors(shape, color)
       const orientation = shape.ccw ? 'outward' : 'inward'
       const type = `indexed triangle strip (${numstrips})`
@@ -189,7 +189,7 @@ const convertMesh = (options, objects) => {
         const ii = qi * 4
         faces.push([index[ii], index[ii + 1], index[ii + 2], index[ii + 3]])
       }
-      shape.colorIndex = faces
+      shape.colorIndex = shape.colorPerVertex === true ? faces : faces.map((face, index) => index)
       const colors = createColors(shape, color)
       const orientation = shape.ccw ? 'outward' : 'inward'
       const type = `indexed quad (${numquads})`
@@ -265,7 +265,8 @@ const convertMesh = (options, objects) => {
       if (shape.colorPerVertex === true) {
         shape.colorIndex = faces // use the same indexs for colors
       } else {
-        // create an color index per face
+        // assign one color index per quadrilateral (two faces per cell)
+        shape.colorIndex = faces.map((face, index) => Math.trunc(index / 2))
       }
       const colors = createColors(shape, color)
       const type = `elevation grid (${xDimension} X ${zDimension})`

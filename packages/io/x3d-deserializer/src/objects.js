@@ -444,6 +444,10 @@ const x3dTriangleSet = (element) => {
   if (element.ccw) {
     obj.ccw = element.ccw.includes('TRUE') || element.ccw.includes('true')
   }
+  // color attributes
+  if (element.colorPerVertex) {
+    obj.colorPerVertex = element.colorPerVertex.includes('TRUE') || element.colorPerVertex.includes('true')
+  }
   obj.objects = []
   return obj
 }
@@ -564,9 +568,12 @@ const x3dIndexedFaceSet = (element) => {
       // indexes are provided for each FACE
       obj.colorIndex = parseNumbers(element.colorIndex)
     }
-  } else {
-    // reuse the indexes for the FACES
+  } else if (obj.colorPerVertex) {
+    // reuse the indexes for the VERTICES
     obj.colorIndex = obj.faces
+  } else {
+    // assign one color to each FACE in order
+    obj.colorIndex = obj.faces.map((face, index) => index)
   }
   obj.objects = []
   return obj
